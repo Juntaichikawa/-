@@ -1,0 +1,55 @@
+{
+  "sections": {
+    "main": {
+      "type": "limited-charcoal",
+      "blocks": {
+        "dining": {
+          "type": "scene",
+          "settings": {
+            "default_image": "dining",
+            "scene": "ダイニング",
+            "copy": "食卓に、静かな存在感を。",
+            "alt": "ダイニングに吊るしたチャコールグレーのペンダントライトの施工イメージ"
+          }
+        },
+        "kitchen": {
+          "type": "scene",
+          "settings": {
+            "default_image": "kitchen",
+            "scene": "キッチン",
+            "copy": "空間を引き締める、ひとつの色。",
+            "alt": "キッチンに吊るしたチャコールグレーのペンダントライトの施工イメージ"
+          }
+        },
+        "bedroom": {
+          "type": "scene",
+          "settings": {
+            "default_image": "bedroom",
+            "scene": "寝室",
+            "copy": "一日の終わりに、穏やかな灯りを。",
+            "alt": "寝室に吊るしたチャコールグレーのペンダントライトの施工イメージ"
+          }
+        },
+        "cafebar": {
+          "type": "scene",
+          "settings": {
+            "default_image": "cafebar",
+            "scene": "カフェ・バー",
+            "copy": "記憶に残る、空間のアクセント。",
+            "alt": "カフェ・バーに吊るしたチャコールグレーのペンダントライトの施工イメージ"
+          }
+        }
+      },
+      "block_order": [
+        "dining",
+        "kitchen",
+        "bedroom",
+        "cafebar"
+      ],
+      "settings": {}
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

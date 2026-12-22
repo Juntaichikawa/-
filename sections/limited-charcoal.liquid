@@ -1,0 +1,562 @@
+{% comment %} MotoM 限定色 特設ページ。このファイルと assets/limited-charcoal.* だけで完結します。 {% endcomment %}
+{{ 'limited-charcoal.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'limited-charcoal.js' | asset_url }}" defer></script>
+
+{%- liquid
+  assign s = section.settings
+  assign product = s.product
+  assign has_product = false
+  if product != blank and product.id != blank
+    assign has_product = true
+  endif
+
+  assign stock_known = false
+  assign stock_qty = 0
+  assign oversell = false
+  if has_product
+    assign stock_known = true
+    for v in product.variants
+      if v.inventory_policy == 'continue'
+        assign oversell = true
+      endif
+      if v.inventory_management != 'shopify'
+        assign stock_known = false
+      elsif v.inventory_quantity > 0
+        assign stock_qty = stock_qty | plus: v.inventory_quantity
+      endif
+    endfor
+  endif
+
+  assign release = s.release_at | strip
+  assign release_ts = 0
+  if release.size == 16
+    assign release_ts = release | append: ':00 +0900' | date: '%s' | plus: 0
+  endif
+  assign now_ts = 'now' | date: '%s' | plus: 0
+  assign released = false
+  if release_ts > 0 and now_ts >= release_ts
+    assign released = true
+  endif
+  assign release_label = ''
+  if release_ts > 0
+    assign r_y = release | slice: 0, 4
+    assign r_m = release | slice: 5, 2 | plus: 0
+    assign r_d = release | slice: 8, 2 | plus: 0
+    assign r_t = release | slice: 11, 5
+    assign release_label = r_y | append: '年' | append: r_m | append: '月' | append: r_d | append: '日 ' | append: r_t
+  endif
+
+  assign state = s.sale_state
+  if state == 'auto' or state == 'on_sale'
+    if state == 'auto' and released == false
+      assign state = 'upcoming'
+    elsif state == 'auto' and has_product == false
+      assign state = 'upcoming'
+    else
+      assign state = 'on_sale'
+      if has_product
+        if product.available == false
+          assign state = 'soldout'
+        elsif stock_known and stock_qty <= 0
+          assign state = 'soldout'
+        endif
+      endif
+      if s.stock_mode == 'manual' and s.manual_remaining != blank and s.manual_remaining <= 0
+        assign state = 'soldout'
+      endif
+    endif
+  endif
+
+  assign total = 0
+  if s.total_units != blank
+    assign total = s.total_units | plus: 0
+  endif
+
+  assign remaining = -1
+  if s.stock_mode == 'shopify' and stock_known
+    assign remaining = stock_qty
+  elsif s.stock_mode == 'manual' and s.manual_remaining != blank
+    assign remaining = s.manual_remaining
+  endif
+  assign stock_mismatch = false
+  if total > 0 and remaining > total
+    assign stock_mismatch = true
+    assign remaining = -1
+  endif
+  if state == 'soldout' and remaining > 0
+    assign remaining = -1
+  endif
+
+  assign ai_note = 'AI生成による施工イメージ。実際の色・寸法とは異なる場合があります'
+-%}
+
+<div class="lc" data-lc data-state="{{ state }}" data-cart-add="{{ routes.cart_add_url }}" data-cart-url="{{ routes.cart_url }}" data-product-id="{{ product.id }}">
+
+  {%- if request.design_mode -%}
+    <ul class="lc-editor" aria-label="エディタ用の確認事項">
+      {%- if has_product == false %}<li>対象商品が未設定です。</li>{% endif -%}
+      {%- if oversell %}<li>「在庫切れでも販売を続ける」がオンのバリエーションがあります。オフにしてください。</li>{% endif -%}
+      {%- if has_product and stock_known == false %}<li>在庫追跡がオフのため、残数と完売を自動判定できません。</li>{% endif -%}
+      {%- if stock_mismatch %}<li>在庫数が限定数を超えているため、残数を隠しています。</li>{% endif -%}
+      {%- if release != blank and release_ts == 0 %}<li>発売日時は「2027-01-15 20:00」の形式で入力してください。</li>{% endif -%}
+      <li>現在の表示状態：{{ state }}</li>
+    </ul>
+  {%- endif -%}
+
+  {%- comment %} 1. キービジュアル {% endcomment -%}
+  <section class="lc-hero" aria-labelledby="lc-title-{{ section.id }}">
+    <figure class="lc-figure lc-hero__visual">
+      {%- if s.hero_image != blank -%}
+        {{ s.hero_image | image_url: width: 1110 | image_tag: loading: 'eager', fetchpriority: 'high', widths: '375,555,750,1110', sizes: '(min-width: 600px) 555px, 100vw', alt: s.hero_alt }}
+      {%- else -%}
+        <img src="{{ 'limited-charcoal-dining.jpg' | asset_url }}" width="555" height="370" alt="{{ s.hero_alt | escape }}" fetchpriority="high">
+      {%- endif -%}
+      {%- if s.hero_image == blank or s.hero_is_ai %}<figcaption>{{ ai_note }}</figcaption>{% endif -%}
+    </figure>
+    <div class="lc-hero__body">
+      <h1 class="lc-hero__title" id="lc-title-{{ section.id }}">{{ s.headline | escape }}</h1>
+      <p class="lc-hero__color">{{ s.color_name | escape }}{% if s.color_provisional %}<small>（仮称）</small>{% endif %}</p>
+      <p class="lc-hero__units">{% if total > 0 %}数量限定 {{ total }}台{% else %}限定数：準備中{% endif %}</p>
+      <div class="lc-photo">
+        {%- if s.product_image != blank -%}
+          {{ s.product_image | image_url: width: 800 | image_tag: loading: 'lazy', widths: '375,555,800', sizes: '(min-width: 600px) 400px, 100vw', alt: s.product_alt }}
+        {%- else -%}
+          <p>商品写真：写真準備中</p>
+        {%- endif -%}
+      </div>
+      {%- if state == 'on_sale' -%}
+        <a class="lc-btn" href="#lc-buy-{{ section.id }}">購入する</a>
+      {%- elsif state == 'soldout' -%}
+        <p class="lc-status">SOLD OUT</p>
+      {%- else -%}
+        <p class="lc-status">発売予定：{% if release_label != '' %}{{ release_label }}{% else %}準備中{% endif %}</p>
+      {%- endif -%}
+    </div>
+  </section>
+
+  {%- comment %} 2. 空間ギャラリー {% endcomment -%}
+  <section class="lc-section">
+    <h2>{{ s.gallery_heading | escape }}</h2>
+    <div class="lc-gallery">
+      {%- for block in section.blocks -%}
+        {%- assign b = block.settings -%}
+        <figure class="lc-figure lc-scene" {{ block.shopify_attributes }}>
+          {%- if b.image != blank -%}
+            {{ b.image | image_url: width: 1110 | image_tag: loading: 'lazy', widths: '375,555,750,1110', sizes: '(min-width: 600px) 555px, 100vw', alt: b.alt }}
+          {%- else -%}
+            {%- assign file = 'limited-charcoal-' | append: b.default_image | append: '.jpg' -%}
+            <img src="{{ file | asset_url }}" width="555" height="370" loading="lazy" alt="{{ b.alt | escape }}">
+          {%- endif -%}
+          <figcaption>
+            <span class="lc-scene__name">{{ b.scene | escape }}</span>
+            <span class="lc-scene__copy">{{ b.copy | escape }}</span>
+            {%- if b.image == blank or b.is_ai %}<small>{{ ai_note }}</small>{% endif -%}
+          </figcaption>
+        </figure>
+      {%- endfor -%}
+    </div>
+  </section>
+
+  {%- comment %} 3. 限定販売 {% endcomment -%}
+  <section class="lc-section lc-buy" id="lc-buy-{{ section.id }}">
+    <h2>{{ s.buy_heading | escape }}</h2>
+
+    {%- if state == 'upcoming' -%}
+      <p class="lc-status">まもなく発売</p>
+      <p>発売日時：{% if release_label != '' %}<time datetime="{{ release | replace: ' ', 'T' }}+09:00">{{ release_label }}</time>{% else %}準備中{% endif %}</p>
+    {%- elsif state == 'soldout' -%}
+      <p class="lc-status">SOLD OUT</p>
+      <p>{{ s.thanks_text | escape | newline_to_br }}</p>
+    {%- endif -%}
+
+    {%- if state != 'upcoming' and remaining >= 0 and total > 0 -%}
+      <div class="lc-stock">
+        <div class="lc-lamps" data-lc-lamps aria-hidden="true">
+          {%- for i in (1..total) -%}
+            <span class="lc-lamp{% if i > remaining %} is-sold{% endif %}"></span>
+          {%- endfor -%}
+        </div>
+        <p class="lc-stock__text">残り<strong>{{ remaining }}</strong>台／{{ total }}台
+          {%- if remaining > 0 and remaining <= s.low_threshold %}<span class="lc-low">残りわずか</span>{% endif -%}
+        </p>
+      </div>
+    {%- endif -%}
+
+    <dl class="lc-detail">
+      <dt>価格</dt>
+      <dd>{% if has_product %}{{ product.price | money_with_currency }}{% if product.price_varies %}〜{% endif %}{% if s.price_note != blank %} {{ s.price_note | escape }}{% endif %}{% else %}準備中{% endif %}</dd>
+      <dt>仕様</dt>
+      <dd>{% if s.spec_text != blank %}{{ s.spec_text | escape | newline_to_br }}{% else %}準備中{% endif %}</dd>
+    </dl>
+
+    {%- if state == 'on_sale' -%}
+      {%- if has_product -%}
+        <form class="lc-form" method="post" action="{{ routes.cart_add_url }}" data-lc-form>
+          {%- if product.has_only_default_variant -%}
+            <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+          {%- else -%}
+            <fieldset>
+              <legend>取付方式を選ぶ</legend>
+              {%- for v in product.variants -%}
+                <label class="lc-option">
+                  <input type="radio" name="id" value="{{ v.id }}" required{% if v.available == false %} disabled{% endif %}>
+                  <span>{{ v.title | escape }}{% if v.price != product.price %}（{{ v.price | money }}）{% endif %}{% if v.available == false %}（売り切れ）{% endif %}</span>
+                </label>
+              {%- endfor -%}
+            </fieldset>
+          {%- endif -%}
+          <input type="hidden" name="quantity" value="1">
+          <button class="lc-btn" type="submit">カートに入れる</button>
+          <p class="lc-form__msg" role="alert" data-lc-msg></p>
+        </form>
+      {%- else -%}
+        <button class="lc-btn" type="button" disabled>準備中</button>
+      {%- endif -%}
+    {%- endif -%}
+
+    {%- if state == 'soldout' and s.show_restock -%}
+      <div class="lc-restock">
+        {%- if s.restock_url != blank -%}
+          <a class="lc-btn lc-btn--ghost" href="{{ s.restock_url }}" target="_blank" rel="noopener" data-lc-restock>再販の希望を送る</a>
+        {%- else -%}
+          <p>再販希望の受付：準備中</p>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+  </section>
+
+  {%- comment %} 4. 取付の確認 {% endcomment -%}
+  <section class="lc-section">
+    <h2>取り付けの前に確認してください</h2>
+    <div class="lc-mounts">
+      <figure class="lc-mount">
+        <svg viewBox="0 0 200 120" role="img" aria-label="引掛シーリングの図。天井に付いた丸い器具に、2つの差し込み穴があります">
+          <path d="M10 14H190" /><rect x="65" y="14" width="70" height="20" rx="4" />
+          <circle cx="100" cy="76" r="32" /><path d="M84 68a18 18 0 0 0 0 16M116 68a18 18 0 0 1 0 16" />
+          <text x="10" y="50">横から</text><text x="140" y="80">下から</text>
+        </svg>
+        <figcaption><strong>引掛シーリング</strong>天井の配線器具に差し込んで取り付ける方式です。</figcaption>
+      </figure>
+      <figure class="lc-mount">
+        <svg viewBox="0 0 200 120" role="img" aria-label="ダクトレールの図。天井の細長いレールに、プラグを差し込んで回します">
+          <path d="M10 14H190" /><rect x="20" y="14" width="160" height="16" /><path d="M30 24H170" />
+          <rect x="84" y="30" width="32" height="18" rx="3" /><path d="M100 48V84" /><rect x="88" y="84" width="24" height="28" rx="3" />
+        </svg>
+        <figcaption><strong>ダクトレール</strong>レールにダクトプラグを差し込み、回して固定する方式です。</figcaption>
+      </figure>
+    </div>
+    <ul class="lc-notes">
+      <li>ご自宅の天井がどちらの器具かを確認してから、取付方式を選んでください。</li>
+      <li>対応する器具の型式・レールの電圧：{% if s.mount_note != blank %}{{ s.mount_note | escape | newline_to_br }}{% else %}準備中{% endif %}</li>
+      <li>配線器具がない天井への取り付けには、有資格者による電気工事が必要です。</li>
+    </ul>
+  </section>
+
+  {%- comment %} 5. オーナー企画 {% endcomment -%}
+  <section class="lc-section">
+    <h2>オーナー企画</h2>
+    <h3>あなたの灯りを見せてください</h3>
+    <p>ご購入後の写真を <strong class="lc-tag">{{ s.hashtag | escape }}</strong> を付けて投稿してください。</p>
+    <ul class="lc-notes">
+      <li>投稿企画には特典を予定しています。内容：{% if s.reward_text != blank %}{{ s.reward_text | escape }}{% else %}準備中{% endif %}</li>
+      <li>期間：{% if s.campaign_period != blank %}{{ s.campaign_period | escape }}{% else %}準備中{% endif %}</li>
+      <li>投稿には、特典付きの企画であることを明記してください（例：「#PR」「MotoMの特典企画に参加しています」）。</li>
+      <li>感想の内容は問いません。好意的な感想であることは、特典の条件ではありません。</li>
+      <li>写真をMotoM公式で紹介するのは、ご本人の許諾をいただいた場合だけです。</li>
+    </ul>
+    {%- if s.entry_url != blank -%}
+      <a class="lc-btn lc-btn--ghost" href="{{ s.entry_url }}" target="_blank" rel="noopener">応募フォームを開く</a>
+    {%- else -%}
+      <p>応募フォーム：準備中</p>
+    {%- endif -%}
+    <h3>次に欲しい色を教えてください</h3>
+    {%- if s.color_request_url != blank -%}
+      <a class="lc-btn lc-btn--ghost" href="{{ s.color_request_url }}" target="_blank" rel="noopener">色をリクエストする</a>
+    {%- else -%}
+      <p>リクエストの受付：準備中</p>
+    {%- endif -%}
+  </section>
+
+  {%- comment %} 6. 次の色の候補 {% endcomment -%}
+  <section class="lc-section">
+    <h2>次の色の候補</h2>
+    <ul class="lc-swatches">
+      <li><span style="background:#6b7045"></span>オリーブグリーン</li>
+      <li><span style="background:#b4603f"></span>テラコッタ</li>
+      <li><span style="background:#5f7684"></span>スモーキーブルー</li>
+      <li><span style="background:#c9b394"></span>サンドベージュ</li>
+    </ul>
+    <p class="lc-small">候補は仮案です。商品化を約束するものではありません。画面の色はイメージです。</p>
+  </section>
+</div>
+
+{% schema %}
+{
+  "name": "限定色 特設ページ",
+  "max_blocks": 8,
+  "settings": [
+    {
+      "type": "header",
+      "content": "販売"
+    },
+    {
+      "type": "product",
+      "id": "product",
+      "label": "対象商品"
+    },
+    {
+      "type": "number",
+      "id": "total_units",
+      "label": "限定数（未定なら空欄）"
+    },
+    {
+      "type": "text",
+      "id": "release_at",
+      "label": "発売日時（日本時間）",
+      "info": "例：2027-01-15 20:00"
+    },
+    {
+      "type": "select",
+      "id": "sale_state",
+      "label": "販売状態",
+      "options": [
+        {
+          "value": "auto",
+          "label": "自動（日時と在庫）"
+        },
+        {
+          "value": "upcoming",
+          "label": "発売前"
+        },
+        {
+          "value": "on_sale",
+          "label": "販売中"
+        },
+        {
+          "value": "soldout",
+          "label": "完売"
+        }
+      ],
+      "default": "auto"
+    },
+    {
+      "type": "select",
+      "id": "stock_mode",
+      "label": "残数の取得元",
+      "options": [
+        {
+          "value": "shopify",
+          "label": "Shopifyの在庫"
+        },
+        {
+          "value": "manual",
+          "label": "手動入力"
+        },
+        {
+          "value": "hidden",
+          "label": "表示しない"
+        }
+      ],
+      "default": "shopify"
+    },
+    {
+      "type": "number",
+      "id": "manual_remaining",
+      "label": "手動の残数（実在庫を入力）"
+    },
+    {
+      "type": "number",
+      "id": "low_threshold",
+      "label": "「残りわずか」を出す残数",
+      "default": 5
+    },
+    {
+      "type": "header",
+      "content": "キービジュアル"
+    },
+    {
+      "type": "text",
+      "id": "headline",
+      "label": "コピー",
+      "default": "この色が、幻になる前に。"
+    },
+    {
+      "type": "text",
+      "id": "color_name",
+      "label": "色名",
+      "default": "チャコールグレー"
+    },
+    {
+      "type": "checkbox",
+      "id": "color_provisional",
+      "label": "色名に（仮称）を付ける",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "hero_image",
+      "label": "キービジュアル画像（空欄は仮画像）"
+    },
+    {
+      "type": "checkbox",
+      "id": "hero_is_ai",
+      "label": "この画像はAI生成",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "hero_alt",
+      "label": "画像の代替テキスト",
+      "default": "ダイニングに吊るしたチャコールグレーのペンダントライトの施工イメージ"
+    },
+    {
+      "type": "image_picker",
+      "id": "product_image",
+      "label": "商品写真（施工イメージは使わない）"
+    },
+    {
+      "type": "text",
+      "id": "product_alt",
+      "label": "商品写真の代替テキスト",
+      "default": "チャコールグレーのペンダントライト本体"
+    },
+    {
+      "type": "header",
+      "content": "文言"
+    },
+    {
+      "type": "text",
+      "id": "gallery_heading",
+      "label": "ギャラリー見出し",
+      "default": "暮らしの中の、チャコールグレー"
+    },
+    {
+      "type": "text",
+      "id": "buy_heading",
+      "label": "販売欄の見出し",
+      "default": "数量限定販売"
+    },
+    {
+      "type": "text",
+      "id": "price_note",
+      "label": "価格の補足（例：税込）"
+    },
+    {
+      "type": "textarea",
+      "id": "spec_text",
+      "label": "仕様（1行に1項目）"
+    },
+    {
+      "type": "textarea",
+      "id": "thanks_text",
+      "label": "完売時の御礼",
+      "default": "ご注目・ご購入いただき、ありがとうございました。"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_restock",
+      "label": "完売時に再販希望の受付を出す",
+      "default": true
+    },
+    {
+      "type": "url",
+      "id": "restock_url",
+      "label": "再販希望の受付URL"
+    },
+    {
+      "type": "textarea",
+      "id": "mount_note",
+      "label": "対応する器具の型式・レールの電圧"
+    },
+    {
+      "type": "header",
+      "content": "オーナー企画"
+    },
+    {
+      "type": "text",
+      "id": "hashtag",
+      "label": "ハッシュタグ",
+      "default": "#MotoMLimitedEdition"
+    },
+    {
+      "type": "text",
+      "id": "reward_text",
+      "label": "特典の内容"
+    },
+    {
+      "type": "text",
+      "id": "campaign_period",
+      "label": "期間"
+    },
+    {
+      "type": "url",
+      "id": "entry_url",
+      "label": "応募フォームURL"
+    },
+    {
+      "type": "url",
+      "id": "color_request_url",
+      "label": "色リクエストのURL"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "scene",
+      "name": "場面",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "画像（空欄は仮画像）"
+        },
+        {
+          "type": "select",
+          "id": "default_image",
+          "label": "仮画像",
+          "options": [
+            {
+              "value": "dining",
+              "label": "ダイニング"
+            },
+            {
+              "value": "kitchen",
+              "label": "キッチン"
+            },
+            {
+              "value": "bedroom",
+              "label": "寝室"
+            },
+            {
+              "value": "cafebar",
+              "label": "カフェ・バー"
+            }
+          ],
+          "default": "dining"
+        },
+        {
+          "type": "checkbox",
+          "id": "is_ai",
+          "label": "この画像はAI生成",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "scene",
+          "label": "場面名",
+          "default": "ダイニング"
+        },
+        {
+          "type": "text",
+          "id": "copy",
+          "label": "コピー"
+        },
+        {
+          "type": "text",
+          "id": "alt",
+          "label": "代替テキスト"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
