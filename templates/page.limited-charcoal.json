@@ -3,34 +3,18 @@
     "main": {
       "type": "limited-charcoal",
       "blocks": {
-        "model_a": {
+        "model_cover": {
           "type": "model",
           "settings": {
-            "name": "型A（仮称）",
+            "name": "",
             "cover": true,
             "limit": 10
           }
         },
-        "model_b": {
+        "model_nocover": {
           "type": "model",
           "settings": {
-            "name": "型B（仮称）",
-            "cover": true,
-            "limit": 10
-          }
-        },
-        "model_c": {
-          "type": "model",
-          "settings": {
-            "name": "型C（仮称）",
-            "cover": false,
-            "limit": 10
-          }
-        },
-        "model_d": {
-          "type": "model",
-          "settings": {
-            "name": "型D（仮称）",
+            "name": "",
             "cover": false,
             "limit": 10
           }
@@ -73,10 +57,8 @@
         }
       },
       "block_order": [
-        "model_a",
-        "model_b",
-        "model_c",
-        "model_d",
+        "model_cover",
+        "model_nocover",
         "dining",
         "kitchen",
         "bedroom",

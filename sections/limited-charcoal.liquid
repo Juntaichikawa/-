@@ -299,20 +299,22 @@
             {%- assign sold = solds[i] | plus: 0 -%}
             {%- assign limit = b.limit | default: 10 -%}
             <div class="lc-model" {{ block.shopify_attributes }}>
+              {%- if b.name != blank or state != 'upcoming' %}
               <p class="lc-model__name">{{ b.name | escape }}
                 {%- if state != 'upcoming' -%}
                   {%- if sold == 1 %} <span class="lc-low">SOLD OUT</span>
-                  {%- elsif rem >= 0 %} 残り{{ rem }}台{% if rem <= s.low_threshold %} <span class="lc-low">残りわずか</span>{% endif -%}
+                  {%- elsif rem >= 0 %}{% if b.name != blank %} 残り{{ rem }}台{% endif %}{% if rem <= s.low_threshold %} <span class="lc-low">残りわずか</span>{% endif -%}
                   {%- else %} <span class="lc-sub">残数は表示していません</span>
                   {%- endif -%}
                 {%- endif -%}
               </p>
+              {%- endif -%}
               {%- if state != 'upcoming' and rem >= 0 -%}
                 {%- render 'limited-charcoal-lamps', limit: limit, remaining: rem, on_url: g_on, off_url: g_off -%}
               {%- endif -%}
               <p class="lc-model__spec">仕様：{% if b.spec != blank %}{{ b.spec | escape | newline_to_br }}{% else %}準備中{% endif %}<br>
                 型番：{% if b.sku != blank %}{{ b.sku | escape }}{% else %}準備中{% endif %}<br>
-                価格：{% if b.product != blank and b.product.id != blank %}{{ b.product.price | money_with_currency }}{% if b.product.price_varies %}〜{% endif %}{% if s.price_note != blank %} {{ s.price_note | escape }}{% endif %}{% else %}準備中{% endif %}</p>
+                価格：{% if b.product != blank and b.product.id != blank %}{{ b.product.price | money_with_currency }}{% if b.product.price_varies %}〜{% endif %} {{ s.price_note | escape }}{% else %}準備中{% endif %}</p>
             </div>
           {%- endfor -%}
         </div>
@@ -332,7 +334,7 @@
             {%- assign sold = solds[i] | plus: 0 -%}
             {%- assign has = hases[i] | plus: 0 -%}
             <fieldset>
-              <legend>{{ b.name | escape }}（{% if b.cover %}カバー有り{% else %}カバー無し{% endif %}）{% if sold == 1 %} SOLD OUT{% endif %}</legend>
+              <legend>アクリルカバー{% if b.cover %}有り{% else %}無し{% endif %} {{ b.name | escape }}{% if sold == 1 %} SOLD OUT{% endif %}</legend>
               {%- if has == 0 -%}
                 <p class="lc-sub">準備中</p>
               {%- else -%}
@@ -509,7 +511,7 @@
       "type": "text",
       "id": "headline",
       "label": "見出し",
-      "default": "新色シルエットグレー 40台限定発売"
+      "default": "新色シルエットグレー 20台限定発売"
     },
     {
       "type": "text",
@@ -697,7 +699,7 @@
           "type": "text",
           "id": "name",
           "label": "型の名称",
-          "default": "型A（仮称）"
+          "default": ""
         },
         {
           "type": "checkbox",
