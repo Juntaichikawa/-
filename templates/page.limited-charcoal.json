@@ -8,7 +8,7 @@
           "settings": {
             "name": "",
             "cover": true,
-            "limit": 10
+            "limit": 20
           }
         },
         "model_nocover": {
@@ -16,7 +16,7 @@
           "settings": {
             "name": "",
             "cover": false,
-            "limit": 10
+            "limit": 20
           }
         },
         "dining": {

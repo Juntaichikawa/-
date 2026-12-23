@@ -47,7 +47,7 @@
     endif
     assign b = block.settings
     assign model_count = model_count | plus: 1
-    assign limit = b.limit | default: 10
+    assign limit = b.limit | default: 20
     assign total = total | plus: limit
     assign id_list = b.variant_ids | remove: ' ' | prepend: ',' | append: ','
     assign matched = 0
@@ -297,7 +297,7 @@
             {%- if b.cover != is_cover %}{% continue %}{% endif -%}
             {%- assign rem = rems[i] | plus: 0 -%}
             {%- assign sold = solds[i] | plus: 0 -%}
-            {%- assign limit = b.limit | default: 10 -%}
+            {%- assign limit = b.limit | default: 20 -%}
             <div class="lc-model" {{ block.shopify_attributes }}>
               {%- if b.name != blank or state != 'upcoming' %}
               <p class="lc-model__name">{{ b.name | escape }}
@@ -511,7 +511,7 @@
       "type": "text",
       "id": "headline",
       "label": "見出し",
-      "default": "新色シルエットグレー 20台限定発売"
+      "default": "新色シルエットグレー 40台限定発売"
     },
     {
       "type": "text",
@@ -722,7 +722,7 @@
           "type": "number",
           "id": "limit",
           "label": "この型の販売数",
-          "default": 10
+          "default": 20
         },
         {
           "type": "number",
