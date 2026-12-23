@@ -6,7 +6,7 @@
 - `snippets/limited-charcoal-lamps.liquid`
 - `templates/page.limited-charcoal.json`
 - `assets/limited-charcoal.css`、`limited-charcoal.js`
-- `assets/limited-charcoal-{dining,kitchen,bedroom,cafebar,color,lamp-on,lamp-off}.jpg`（仮画像）
+- `assets/limited-charcoal-{dining,kitchen,bedroom,cafebar,color,lamp-on,lamp-off,lamp-on-nocover,lamp-off-nocover}.jpg`（仮画像）
 
 テーマに入れない：`docs/limited-charcoal-pixel.js`（カスタムピクセル用）。
 

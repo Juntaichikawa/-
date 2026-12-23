@@ -273,7 +273,7 @@
         {%- else -%}
           {%- assign is_cover = false -%}{%- assign g_name = 'アクリルカバー無し' -%}
           {%- assign g_total = nocover_total -%}{%- assign g_rem = nocover_rem -%}{%- assign g_known = nocover_known -%}
-          {%- assign g_on = on_url -%}{%- assign g_off = off_url -%}
+          {%- assign g_on = 'limited-charcoal-lamp-on-nocover.jpg' | asset_url -%}{%- assign g_off = 'limited-charcoal-lamp-off-nocover.jpg' | asset_url -%}
           {%- if s.lamp_on_nocover != blank %}{% assign g_on = s.lamp_on_nocover | image_url: width: 132 %}{% endif -%}
           {%- if s.lamp_off_nocover != blank %}{% assign g_off = s.lamp_off_nocover | image_url: width: 132 %}{% endif -%}
         {%- endif -%}
@@ -318,7 +318,7 @@
         </div>
       {%- endfor -%}
     </div>
-    <p class="lc-small">点灯・消灯の画像はイメージで、アクリルカバーの形は反映していません。</p>
+    <p class="lc-small">点灯・消灯の画像はイメージです。色や形は実際の商品と異なる場合があります。カバー有りの画像は、カバーの形を反映していません。</p>
 
     {%- if state == 'on_sale' -%}
       {%- if assigned_count > 0 -%}
