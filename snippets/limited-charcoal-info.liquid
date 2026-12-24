@@ -1,19 +1,30 @@
 {% comment %} 取付の確認・MotoMアンバサダー・次に欲しい色。引数 s はセクション設定。 {% endcomment %}
-  {%- comment %} 6. 取付の確認（実物の写真か図が届くまで、画像なし） {% endcomment -%}
+  {%- comment %} 6. 取付の確認 {% endcomment -%}
   <section class="lc-section lc-text">
     <h2>取り付けの前に確認してください</h2>
     <h3>引掛シーリング</h3>
-    <p>天井に引掛シーリングが付いていれば、工事なしで取り付けられます。</p>
+    <p>天井に引掛シーリングが付いていれば、工事なしで取り付けられます。傾斜天井・壁面には取り付けできません。</p>
+    <h4>対応する配線器具</h4>
+    <p>丸形フル引掛シーリング・丸型引掛シーリング・角型引掛シーリング</p>
+    {% render 'limited-charcoal-mounting', part: 'compatible' %}
+    <p class="lc-after">フル引掛シーリング（耳付き）と引掛埋込ローゼットは、取り付けできますが、器具内に収納できません。</p>
+    {% render 'limited-charcoal-mounting', part: 'limited' %}
+    <h4>取り付け方</h4>
     {%- if s.hikkake_image != blank -%}
       <figure class="lc-figure">{{ s.hikkake_image | image_url: width: 800 | image_tag: loading: 'lazy', widths: '375,555,800', sizes: '(min-width: 750px) 555px, 100vw', alt: '引掛シーリングの取付部' }}</figure>
+    {%- else -%}
+      {% render 'limited-charcoal-mounting', part: 'hikkake' %}
     {%- endif -%}
     <h3>ダクトプラグ（レール用）</h3>
     <p>ライティングレール（ダクトレール）に差し込んで取り付けます。複数灯を並べたり、位置を変えたりしやすい方式です。引掛シーリングに付ける簡易ダクトレールを使えば、レールのない天井でも使えます。</p>
     {%- if s.duct_image != blank -%}
       <figure class="lc-figure">{{ s.duct_image | image_url: width: 800 | image_tag: loading: 'lazy', widths: '375,555,800', sizes: '(min-width: 750px) 555px, 100vw', alt: 'ダクトプラグの取付部' }}</figure>
+    {%- else -%}
+      {% render 'limited-charcoal-mounting', part: 'duct' %}
     {%- endif -%}
+    <p class="lc-small">図はMPN06の取付方法を線画にしたものです。</p>
     <ul class="lc-notes">
-      <li>対応する器具の型式・レールの電圧：{% if s.mount_note != blank %}{{ s.mount_note | escape | newline_to_br }}{% else %}準備中{% endif %}</li>
+      <li>レールの電圧：{% if s.mount_note != blank %}{{ s.mount_note | escape | newline_to_br }}{% else %}準備中{% endif %}</li>
       <li>コードの長さ：{% if s.cord_length != blank %}{{ s.cord_length | escape }}{% else %}準備中{% endif %}</li>
       <li>配線器具がない天井への取り付けには、有資格者による電気工事が必要です。</li>
     </ul>
