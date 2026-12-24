@@ -14,20 +14,20 @@
   function init(root) {
     if (root.dataset.lcReady) return;
     root.dataset.lcReady = '1';
-    var base = { product_id: root.dataset.productId || '', sale_state: root.dataset.state };
-    if (!(window.Shopify && window.Shopify.designMode)) publish('limited_view', base);
+    var base = { sale_state: root.dataset.state };
+    if (!(window.Shopify && window.Shopify.designMode)) publish('newcolor_view', base);
 
-    var lamps = root.querySelector('[data-lc-lamps]');
-    if (lamps && 'IntersectionObserver' in window &&
+    var groups = root.querySelector('[data-lc-lamps]');
+    if (groups && 'IntersectionObserver' in window &&
         !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       var io = new IntersectionObserver(function (entries) {
-        if (entries[0].isIntersecting) { lamps.classList.add('is-animating'); io.disconnect(); }
+        if (entries[0].isIntersecting) { groups.querySelectorAll('.lc-lamps').forEach(function (el) { el.classList.add('is-animating'); }); io.disconnect(); }
       });
-      io.observe(lamps);
+      io.observe(groups);
     }
 
-    var restock = root.querySelector('[data-lc-restock]');
-    if (restock) restock.addEventListener('click', function () { publish('limited_restock_request', base); });
+    var notify = root.querySelector('[data-lc-notify]');
+    if (notify) notify.addEventListener('click', function () { publish('newcolor_notify_request', base); });
 
     var form = root.querySelector('[data-lc-form]');
     if (form) form.addEventListener('submit', function (e) { e.preventDefault(); add(root, form, base); });
@@ -39,6 +39,8 @@
     var label = button.textContent;
     var data = new FormData(form);
     var variantId = data.get('id');
+    var checked = form.querySelector('[name="id"]:checked');
+    var productId = checked ? checked.dataset.productId : '';
     var drawer = window.eventBus && document.querySelector('cart-drawer');
     if (drawer) data.append('sections', 'cart-drawer');
     button.disabled = true;
@@ -55,7 +57,7 @@
         return json;
       });
     }).then(function (json) {
-      publish('limited_add_to_cart', { product_id: base.product_id, variant_id: String(variantId), quantity: 1 });
+      publish('newcolor_add_to_cart', { product_id: productId, variant_id: String(variantId), quantity: 1 });
       msg.textContent = 'カートに追加しました。';
       if (!drawer) { window.location.href = root.dataset.cartUrl; return; }
       // テーマ（Envy）のカートドロワーと件数表示を更新する

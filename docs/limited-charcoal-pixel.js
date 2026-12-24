@@ -1,5 +1,5 @@
 // Shopify管理画面 → 設定 → お客様のイベント → カスタムピクセルを追加、に貼り付ける。
-// 送るのは limited_ で始まる3イベントだけ（page_view や add_to_cart は既存の設定が送る）。
+// 送るのは newcolor_ で始まる3イベントだけ（page_view や add_to_cart は既存の設定が送る）。
 const GA_ID = 'G-TX2BKL7Y5H';
 
 const script = document.createElement('script');
@@ -22,7 +22,7 @@ async function configure(event) {
   gtag('config', GA_ID, options);
 }
 
-['limited_view', 'limited_add_to_cart', 'limited_restock_request'].forEach((name) => {
+['newcolor_view', 'newcolor_add_to_cart', 'newcolor_notify_request'].forEach((name) => {
   analytics.subscribe(name, async (event) => {
     await configure(event);
     gtag('event', name, { ...event.customData, send_to: GA_ID });

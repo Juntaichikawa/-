@@ -3,13 +3,45 @@
     "main": {
       "type": "limited-charcoal",
       "blocks": {
+        "cover_hikkake": {
+          "type": "model",
+          "settings": {
+            "cover": true,
+            "mount": "hikkake",
+            "limit": 10
+          }
+        },
+        "cover_duct": {
+          "type": "model",
+          "settings": {
+            "cover": true,
+            "mount": "duct",
+            "limit": 10
+          }
+        },
+        "nocover_hikkake": {
+          "type": "model",
+          "settings": {
+            "cover": false,
+            "mount": "hikkake",
+            "limit": 10
+          }
+        },
+        "nocover_duct": {
+          "type": "model",
+          "settings": {
+            "cover": false,
+            "mount": "duct",
+            "limit": 10
+          }
+        },
         "dining": {
           "type": "scene",
           "settings": {
             "default_image": "dining",
             "scene": "ダイニング",
             "copy": "食卓に、静かな存在感を。",
-            "alt": "ダイニングに吊るしたチャコールグレーのペンダントライトの施工イメージ"
+            "alt": "ダイニングに吊るしたシルエットグレーのペンダントライトの施工イメージ"
           }
         },
         "kitchen": {
@@ -18,7 +50,7 @@
             "default_image": "kitchen",
             "scene": "キッチン",
             "copy": "空間を引き締める、ひとつの色。",
-            "alt": "キッチンに吊るしたチャコールグレーのペンダントライトの施工イメージ"
+            "alt": "キッチンに吊るしたシルエットグレーのペンダントライトの施工イメージ"
           }
         },
         "bedroom": {
@@ -27,7 +59,7 @@
             "default_image": "bedroom",
             "scene": "寝室",
             "copy": "一日の終わりに、穏やかな灯りを。",
-            "alt": "寝室に吊るしたチャコールグレーのペンダントライトの施工イメージ"
+            "alt": "寝室に吊るしたシルエットグレーのペンダントライトの施工イメージ"
           }
         },
         "cafebar": {
@@ -36,11 +68,15 @@
             "default_image": "cafebar",
             "scene": "カフェ・バー",
             "copy": "記憶に残る、空間のアクセント。",
-            "alt": "カフェ・バーに吊るしたチャコールグレーのペンダントライトの施工イメージ"
+            "alt": "カフェ・バーに吊るしたシルエットグレーのペンダントライトの施工イメージ"
           }
         }
       },
       "block_order": [
+        "cover_hikkake",
+        "cover_duct",
+        "nocover_hikkake",
+        "nocover_duct",
         "dining",
         "kitchen",
         "bedroom",

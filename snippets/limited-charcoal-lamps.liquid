@@ -1,0 +1,10 @@
+{% comment %} 型ごとの灯り。limit個のうちremaining個が点灯。読み上げは横の文字が担うので aria-hidden。 {% endcomment %}
+<div class="lc-lamps" aria-hidden="true">
+  {%- for i in (1..limit) -%}
+    {%- if i > remaining -%}
+      <span class="lc-lamp is-sold"><img src="{{ off_url }}" width="264" height="680" loading="lazy" alt=""><img class="lc-lamp__fade" src="{{ on_url }}" width="264" height="680" loading="lazy" alt=""></span>
+    {%- else -%}
+      <span class="lc-lamp"><img src="{{ on_url }}" width="264" height="680" loading="lazy" alt=""></span>
+    {%- endif -%}
+  {%- endfor -%}
+</div>

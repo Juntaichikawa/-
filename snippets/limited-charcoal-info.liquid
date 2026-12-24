@@ -1,0 +1,53 @@
+{% comment %} 取付の確認・MotoMアンバサダー・次に欲しい色。引数 s はセクション設定。 {% endcomment %}
+  {%- comment %} 6. 取付の確認（実物の写真か図が届くまで、画像なし） {% endcomment -%}
+  <section class="lc-section lc-text">
+    <h2>取り付けの前に確認してください</h2>
+    <h3>引掛シーリング</h3>
+    <p>天井に引掛シーリングが付いていれば、工事なしで取り付けられます。</p>
+    {%- if s.hikkake_image != blank -%}
+      <figure class="lc-figure">{{ s.hikkake_image | image_url: width: 800 | image_tag: loading: 'lazy', widths: '375,555,800', sizes: '(min-width: 750px) 555px, 100vw', alt: '引掛シーリングの取付部' }}</figure>
+    {%- endif -%}
+    <h3>ダクトプラグ（レール用）</h3>
+    <p>ライティングレール（ダクトレール）に差し込んで取り付けます。複数灯を並べたり、位置を変えたりしやすい方式です。引掛シーリングに付ける簡易ダクトレールを使えば、レールのない天井でも使えます。</p>
+    {%- if s.duct_image != blank -%}
+      <figure class="lc-figure">{{ s.duct_image | image_url: width: 800 | image_tag: loading: 'lazy', widths: '375,555,800', sizes: '(min-width: 750px) 555px, 100vw', alt: 'ダクトプラグの取付部' }}</figure>
+    {%- endif -%}
+    <ul class="lc-notes">
+      <li>対応する器具の型式・レールの電圧：{% if s.mount_note != blank %}{{ s.mount_note | escape | newline_to_br }}{% else %}準備中{% endif %}</li>
+      <li>コードの長さ：{% if s.cord_length != blank %}{{ s.cord_length | escape }}{% else %}準備中{% endif %}</li>
+      <li>配線器具がない天井への取り付けには、有資格者による電気工事が必要です。</li>
+    </ul>
+  </section>
+
+  {%- comment %} 7. MotoMアンバサダー {% endcomment -%}
+  <section class="lc-section lc-text">
+    <h2>MotoMアンバサダー</h2>
+    <p>ご購入後の写真と感想の投稿を募集します。ハッシュタグ：{% if s.hashtag != blank %}<strong class="lc-tag">{{ s.hashtag | escape }}</strong>{% else %}準備中{% endif %}</p>
+    <p>投稿してくださった購入者の方には、次回以降の商品についてのお声かけや、共同制作などへのご協力をお願いすることを考えています。</p>
+    <ul class="lc-notes">
+      <li>この投稿企画には特典があります。内容：{% if s.reward_text != blank %}{{ s.reward_text | escape }}{% else %}準備中{% endif %}</li>
+      <li>アンバサダーの条件：{% if s.ambassador_terms != blank %}{{ s.ambassador_terms | escape }}{% else %}準備中{% endif %}</li>
+      <li>期間：{% if s.campaign_period != blank %}{{ s.campaign_period | escape }}{% else %}準備中{% endif %}</li>
+      <li>投稿には、特典付きの企画であることを明記してください（例：「#PR」「MotoMの特典企画に参加しています」）。</li>
+      <li>感想の内容は問いません。好意的な感想であることは、特典の条件ではありません。</li>
+      <li>写真をMotoM公式で紹介するのは、ご本人の許諾をいただいた場合だけです。</li>
+    </ul>
+    <div class="lc-center">
+      {%- if s.entry_url != blank -%}
+        <a class="lc-btn lc-btn--ghost" href="{{ s.entry_url }}" target="_blank" rel="noopener">応募フォームを開く</a>
+      {%- else -%}
+        <p>応募方法：準備中</p>
+      {%- endif -%}
+    </div>
+  </section>
+
+  {%- comment %} 8. 次に欲しい色の声 {% endcomment -%}
+  <section class="lc-section lc-text lc-center">
+    <h2>次に欲しい色を教えてください</h2>
+    <p>色の名前でも、置きたい場所の雰囲気でも、自由な言葉でお聞かせください。</p>
+    {%- if s.color_request_url != blank -%}
+      <a class="lc-btn lc-btn--ghost" href="{{ s.color_request_url }}" target="_blank" rel="noopener">次に欲しい色を送る</a>
+    {%- else -%}
+      <p>受付方法：準備中</p>
+    {%- endif -%}
+  </section>
