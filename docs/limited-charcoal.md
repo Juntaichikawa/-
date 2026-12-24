@@ -5,7 +5,7 @@
 ## 追加するファイル
 テーマに入れる（既存ファイルは書き換えません）。
 - `sections/limited-charcoal.liquid`
-- `snippets/limited-charcoal-lamps.liquid`、`limited-charcoal-info.liquid`、`limited-charcoal-mounting.liquid`（取付の線画）
+- `snippets/limited-charcoal-lamps.liquid`、`limited-charcoal-info.liquid`
 - `templates/page.limited-charcoal.json`
 - `assets/limited-charcoal.css`、`limited-charcoal.js`
 - `assets/limited-charcoal-{dining,kitchen,bedroom,cafebar,color,lamp-on,lamp-off,lamp-on-nocover,lamp-off-nocover}.jpg`（仮画像）
@@ -90,7 +90,7 @@ shopify theme push --store motom-ec.myshopify.com --theme <複製テーマのID>
 | 発売日時 | 準備中 | 発売日時 |
 | 定番化の判断基準と時期、次回入荷の時期 | 触れていません | ― |
 | 商品写真、作り直した施工イメージ | 写真準備中／仮画像 | 各画像 |
-| 取付部の写真 | 線画を表示（MPN06の図が基） | 取付方法の写真・図 |
+| 取付部の写真 | 同梱の図を表示（limited-charcoal-mount-*.jpg） | 取付方法の写真・図 |
 | レールの電圧・コードの長さ | 準備中 | レールの電圧／コードの長さ |
 | 投稿企画のハッシュタグ・期間・応募方法 | 準備中 | ハッシュタグ／期間／応募フォームURL |
 | アンバサダーの条件・特典 | 準備中 | アンバサダーの条件／特典の内容 |

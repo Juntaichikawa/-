@@ -6,23 +6,27 @@
     <p>天井に引掛シーリングが付いていれば、工事なしで取り付けられます。傾斜天井・壁面には取り付けできません。</p>
     <h4>対応する配線器具</h4>
     <p>丸形フル引掛シーリング・丸型引掛シーリング・角型引掛シーリング</p>
-    {% render 'limited-charcoal-mounting', part: 'compatible' %}
-    <p class="lc-after">フル引掛シーリング（耳付き）と引掛埋込ローゼットは、取り付けできますが、器具内に収納できません。</p>
-    {% render 'limited-charcoal-mounting', part: 'limited' %}
+    <p>フル引掛シーリング（耳付き）と引掛埋込ローゼットは、取り付けできますが、器具内に収納できません。</p>
     <h4>取り付け方</h4>
     {%- if s.hikkake_image != blank -%}
       <figure class="lc-figure">{{ s.hikkake_image | image_url: width: 800 | image_tag: loading: 'lazy', widths: '375,555,800', sizes: '(min-width: 750px) 555px, 100vw', alt: '引掛シーリングの取付部' }}</figure>
     {%- else -%}
-      {% render 'limited-charcoal-mounting', part: 'hikkake' %}
+      <figure class="lc-figure lc-mount">
+        <img src="{{ 'limited-charcoal-mount-hikkake.jpg' | asset_url }}" width="1536" height="1024" loading="lazy" alt="引掛シーリングへの取り付け方法。1、フランジカバーを左に回し、赤いロックボタンが見えるまで下げます。2、2本の引掛刃を差し込み、カチッと音がするまで右に回します。3、フランジカバーを天井面にあたるまで右に回し、取り付け完了です。">
+        <figcaption><a href="{{ 'limited-charcoal-mount-hikkake.jpg' | asset_url }}" target="_blank" rel="noopener">図を拡大する</a></figcaption>
+      </figure>
     {%- endif -%}
     <h3>ダクトプラグ（レール用）</h3>
     <p>ライティングレール（ダクトレール）に差し込んで取り付けます。複数灯を並べたり、位置を変えたりしやすい方式です。引掛シーリングに付ける簡易ダクトレールを使えば、レールのない天井でも使えます。</p>
     {%- if s.duct_image != blank -%}
       <figure class="lc-figure">{{ s.duct_image | image_url: width: 800 | image_tag: loading: 'lazy', widths: '375,555,800', sizes: '(min-width: 750px) 555px, 100vw', alt: 'ダクトプラグの取付部' }}</figure>
     {%- else -%}
-      {% render 'limited-charcoal-mounting', part: 'duct' %}
+      <figure class="lc-figure lc-mount">
+        <img src="{{ 'limited-charcoal-mount-duct.jpg' | asset_url }}" width="1536" height="1024" loading="lazy" alt="ダクトレールへの取り付け方法。1、化粧ナットをゆるめ、カバーを下げます。2、レールの突起とプラグ側のストッパーを対角に配置し、プラグを差し込み、右へ90°回します。ストッパーがダクトレールに確実にはまっていることを確認してください。3、カバーを押し上げ、化粧ナットで固定したら取り付け完了です。">
+        <figcaption><a href="{{ 'limited-charcoal-mount-duct.jpg' | asset_url }}" target="_blank" rel="noopener">図を拡大する</a></figcaption>
+      </figure>
     {%- endif -%}
-    <p class="lc-small">図はMPN06の取付方法を線画にしたものです。</p>
+    <p class="lc-small">図の色は、実際の商品と異なります。</p>
     <ul class="lc-notes">
       <li>レールの電圧：{% if s.mount_note != blank %}{{ s.mount_note | escape | newline_to_br }}{% else %}準備中{% endif %}</li>
       <li>コードの長さ：{% if s.cord_length != blank %}{{ s.cord_length | escape }}{% else %}準備中{% endif %}</li>
