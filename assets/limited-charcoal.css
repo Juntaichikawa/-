@@ -67,3 +67,6 @@
 .lc-hero{grid-template-columns:minmax(0,555px) minmax(0,1fr);align-items:center;padding-top:40px}
 }
 @media (prefers-reduced-motion:reduce){.lc *{animation:none!important;transition:none!important}}
+/* 画像とその説明文は中央にそろえる（.lc figure の余白指定に負けないようにする） */
+.lc .lc-figure{margin-left:auto;margin-right:auto}
+.lc .lc-figure figcaption{text-align:center}
