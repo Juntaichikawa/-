@@ -56,6 +56,7 @@ shopify theme push --store motom-ec.myshopify.com --theme <複製テーマのID>
 
 ## 6. ページの公開（ご自身の操作）
 1. 取付の回す向きと角度を、MotoMの取扱説明書と照らし合わせます。
+   実物の色も確認します（色見本画像の色の値は近似値です）。
 2. 複製テーマを公開するか、同じファイルを公開中テーマに追加します。複製後に公開中テーマを直していた場合、テーマの公開でその変更が失われます。
 3. 固定ページを作ります。URLハンドルは `silhouette`、テーマテンプレートは `limited-charcoal`。
 4. ページの「検索エンジンリスティング」で、ページタイトルと説明文を設定します。
@@ -76,6 +77,8 @@ shopify theme push --store motom-ec.myshopify.com --theme <複製テーマのID>
 | Facebook広告 | `?utm_source=facebook&utm_medium=paid_social&utm_campaign=silhouette_newcolor` |
 | X広告 | `?utm_source=x&utm_medium=paid_social&utm_campaign=silhouette_newcolor` |
 | メルマガ | `?utm_source=newsletter&utm_medium=email&utm_campaign=silhouette_newcolor` |
+
+Instagram広告の3案は、末尾に `&utm_content=a_newcolor`（新色の告知）、`b_space`（空間提案）、`c_push`（購入の後押し）を付けて見分けます。
 
 ## 9. 未確定の項目
 | 項目 | 画面の表示 |
