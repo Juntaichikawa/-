@@ -1,0 +1,50 @@
+{% comment %} カバー有り・無しの1グループ。灯りは2型の合計。 {% endcomment %}
+{%- liquid
+  if cover
+    assign on_url = 'limited-charcoal-lamp-on.jpg' | asset_url
+    assign off_url = 'limited-charcoal-lamp-off.jpg' | asset_url
+    assign custom_on = section.settings.lamp_on_cover
+    assign custom_off = section.settings.lamp_off_cover
+  else
+    assign on_url = 'limited-charcoal-lamp-on-nocover.jpg' | asset_url
+    assign off_url = 'limited-charcoal-lamp-off-nocover.jpg' | asset_url
+    assign custom_on = section.settings.lamp_on_nocover
+    assign custom_off = section.settings.lamp_off_nocover
+  endif
+  if custom_on != blank
+    assign on_url = custom_on | image_url: width: 132
+  endif
+  if custom_off != blank
+    assign off_url = custom_off | image_url: width: 132
+  endif
+-%}
+<div class="lc-group">
+  <h3>{{ name }}</h3>
+  <p class="lc-stock__text">
+    {%- if state == 'upcoming' -%}
+      初回{{ total }}台
+    {%- elsif known -%}
+      残り<strong>{{ remaining }}</strong>台／{{ total }}台
+    {%- else -%}
+      初回{{ total }}台（残数は表示していません）
+    {%- endif -%}
+  </p>
+  {%- if state != 'upcoming' and known -%}
+    {%- render 'limited-charcoal-lamps', limit: total, remaining: remaining, on_url: on_url, off_url: off_url -%}
+  {%- endif -%}
+  {%- assign i = -1 -%}
+  {%- for block in section.blocks -%}
+    {%- if block.type != 'model' %}{% continue %}{% endif -%}
+    {%- assign i = i | plus: 1 -%}
+    {%- assign b = block.settings -%}
+    {%- if b.cover != cover %}{% continue %}{% endif -%}
+    {%- assign sold = solds[i] | plus: 0 -%}
+    {%- assign price = prices[i] | plus: 0 -%}
+    <div class="lc-model" {{ block.shopify_attributes }}>
+      <p class="lc-model__name">{% if b.mount == 'duct' %}ダクトプラグ（レール用）{% else %}引掛シーリング{% endif %}{% if state != 'upcoming' and sold == 1 %} <span class="lc-soldmark">売り切れ</span>{% endif %}</p>
+      <p class="lc-model__spec">仕様：{% if b.spec != blank %}{{ b.spec | escape | newline_to_br }}{% else %}準備中{% endif %}<br>
+        型番：{% if b.sku != blank %}{{ b.sku | escape }}{% else %}準備中{% endif %}<br>
+        価格：{% if price >= 0 %}{{ price | money_with_currency }} {{ section.settings.price_note | escape }}{% else %}準備中{% endif %}</p>
+    </div>
+  {%- endfor -%}
+</div>

@@ -3,20 +3,36 @@
     "main": {
       "type": "limited-charcoal",
       "blocks": {
-        "model_cover": {
+        "model_cover_ceiling": {
           "type": "model",
           "settings": {
-            "name": "",
             "cover": true,
-            "limit": 20
+            "mount": "ceiling",
+            "limit": 10
           }
         },
-        "model_nocover": {
+        "model_cover_duct": {
           "type": "model",
           "settings": {
-            "name": "",
+            "cover": true,
+            "mount": "duct",
+            "limit": 10
+          }
+        },
+        "model_nocover_ceiling": {
+          "type": "model",
+          "settings": {
             "cover": false,
-            "limit": 20
+            "mount": "ceiling",
+            "limit": 10
+          }
+        },
+        "model_nocover_duct": {
+          "type": "model",
+          "settings": {
+            "cover": false,
+            "mount": "duct",
+            "limit": 10
           }
         },
         "dining": {
@@ -57,8 +73,10 @@
         }
       },
       "block_order": [
-        "model_cover",
-        "model_nocover",
+        "model_cover_ceiling",
+        "model_cover_duct",
+        "model_nocover_ceiling",
+        "model_nocover_duct",
         "dining",
         "kitchen",
         "bedroom",

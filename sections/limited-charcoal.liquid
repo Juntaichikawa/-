@@ -1,4 +1,4 @@
-{% comment %} MotoM 限定色 特設ページ。このファイル、snippets/limited-charcoal-lamps.liquid、assets/limited-charcoal* だけで完結します。 {% endcomment %}
+{% comment %} MotoM 新色 特設ページ。このファイル、snippets/limited-charcoal-*.liquid、assets/limited-charcoal* だけで完結します。 {% endcomment %}
 {{ 'limited-charcoal.css' | asset_url | stylesheet_tag }}
 <script src="{{ 'limited-charcoal.js' | asset_url }}" defer></script>
 
@@ -21,16 +21,18 @@
   endif
 
   comment
-    型ごとの状態を1回だけ計算し、カンマ区切りで持つ（型ブロックの並び順）。
-    remaining: -1 は「残数を表示しない」
+    型ごとの状態を1回だけ計算し、区切り文字で持つ（型ブロックの並び順）。
+    rem: -1 は「残数を表示しない」／ ids: 対象バリエーションID
   endcomment
-  assign rem_list = ''
+  assign ids_list = ''
   assign sold_list = ''
-  assign has_list = ''
+  assign price_list = ''
   assign model_count = 0
   assign assigned_count = 0
   assign sold_count = 0
   assign total = 0
+  assign each_limit = 0
+  assign same_limit = true
   assign cover_total = 0
   assign cover_rem = 0
   assign cover_known = true
@@ -47,18 +49,36 @@
     endif
     assign b = block.settings
     assign model_count = model_count | plus: 1
-    assign limit = b.limit | default: 20
+    assign limit = b.limit | default: 10
+    if model_count > 1 and limit != each_limit
+      assign same_limit = false
+    endif
+    assign each_limit = limit
     assign total = total | plus: limit
-    assign id_list = b.variant_ids | remove: ' ' | prepend: ',' | append: ','
-    assign matched = 0
+    assign id_setting = b.variant_ids | remove: ' ' | prepend: ',' | append: ','
+    assign keyword = '引掛'
+    if b.mount == 'duct'
+      assign keyword = 'ダクト'
+    endif
+    assign ids = ','
+    assign price = -1
     assign qty = 0
     assign known = true
     assign avail = false
     if b.product != blank and b.product.id != blank
       for v in b.product.variants
         assign key = v.id | prepend: ',' | append: ','
-        if id_list == ',,' or id_list contains key
-          assign matched = matched | plus: 1
+        assign hit = false
+        if id_setting == ',,'
+          if v.title == 'Default Title' or v.title contains keyword
+            assign hit = true
+          endif
+        elsif id_setting contains key
+          assign hit = true
+        endif
+        if hit
+          assign ids = ids | append: v.id | append: ','
+          assign price = v.price
           if v.available
             assign avail = true
           endif
@@ -75,18 +95,18 @@
       endfor
     endif
 
-    assign has = 0
-    if matched > 0
-      assign has = 1
-      assign assigned_count = assigned_count | plus: 1
-    else
+    assign has = true
+    if ids == ','
+      assign has = false
       assign known = false
+    else
+      assign assigned_count = assigned_count | plus: 1
     endif
 
     assign sold = 0
     if s.sale_state == 'soldout' or b.force_soldout
       assign sold = 1
-    elsif has == 1
+    elsif has
       if avail == false
         assign sold = 1
       elsif known and qty <= 0
@@ -100,7 +120,7 @@
     if sold == 1
       assign rem = 0
       assign sold_count = sold_count | plus: 1
-    elsif has == 1
+    elsif has
       if s.stock_mode == 'shopify' and known
         assign rem = qty
       elsif s.stock_mode == 'manual' and b.manual_remaining != blank
@@ -110,9 +130,6 @@
     if rem > limit
       assign rem = -1
       assign warn_mismatch = true
-    endif
-    if s.stock_mode == 'hidden' and sold == 0
-      assign rem = -1
     endif
 
     if b.cover
@@ -131,19 +148,14 @@
       endif
     endif
 
-    assign rem_list = rem_list | append: rem | append: ','
-    assign sold_list = sold_list | append: sold | append: ','
-    assign has_list = has_list | append: has | append: ','
+    assign ids_list = ids_list | append: ids | append: ';'
+    assign sold_list = sold_list | append: sold | append: ';'
+    assign price_list = price_list | append: price | append: ';'
   endfor
 
-  assign rems = rem_list | split: ','
-  assign solds = sold_list | split: ','
-  assign hases = has_list | split: ','
-
-  assign all_sold = false
-  if model_count > 0 and sold_count == model_count
-    assign all_sold = true
-  endif
+  assign all_ids = ids_list | split: ';'
+  assign solds = sold_list | split: ';'
+  assign prices = price_list | split: ';'
 
   assign state = s.sale_state
   if state == 'auto'
@@ -153,18 +165,18 @@
       assign state = 'on_sale'
     endif
   endif
-  if state == 'on_sale' and all_sold
+  if state == 'on_sale' and model_count > 0 and sold_count == model_count
     assign state = 'soldout'
   endif
 
-  assign ai_note = 'AI生成による施工イメージ。実際の色・寸法とは異なる場合があります'
+  assign ai_note = '画像はイメージです。'
 -%}
 
 <div class="lc" data-lc data-state="{{ state }}" data-cart-add="{{ routes.cart_add_url }}" data-cart-url="{{ routes.cart_url }}">
 
   {%- if request.design_mode -%}
     <ul class="lc-editor" aria-label="エディタ用の確認事項">
-      {%- if assigned_count < model_count %}<li>商品が未設定（またはバリエーションIDが一致しない）の型があります。</li>{% endif -%}
+      {%- if assigned_count < model_count %}<li>商品が未設定（またはバリエーションが一致しない）の型があります。</li>{% endif -%}
       {%- if warn_oversell %}<li>「在庫切れでも販売を続ける」がオンのバリエーションがあります。オフにしてください。</li>{% endif -%}
       {%- if warn_untracked %}<li>在庫追跡がオフのバリエーションがあります。残数と完売を自動判定できません。</li>{% endif -%}
       {%- if warn_mismatch %}<li>在庫数が型の販売数を超えているため、その型の残数を隠しています。</li>{% endif -%}
@@ -179,12 +191,12 @@
       {%- if s.hero_image != blank -%}
         {{ s.hero_image | image_url: width: 1110 | image_tag: loading: 'eager', fetchpriority: 'high', widths: '375,555,750,1110', sizes: '(min-width: 750px) 555px, 100vw', alt: s.hero_alt }}
       {%- else -%}
-        <img src="{{ 'limited-charcoal-dining.jpg' | asset_url }}" width="555" height="370" alt="{{ s.hero_alt | escape }}" fetchpriority="high">
+        <img src="{{ 'limited-charcoal-dining.jpg' | asset_url }}" width="1110" height="740" alt="{{ s.hero_alt | escape }}" fetchpriority="high">
       {%- endif -%}
       {%- if s.hero_image == blank or s.hero_is_ai %}<figcaption>{{ ai_note }}</figcaption>{% endif -%}
     </figure>
     <div class="lc-hero__body">
-      <h1 class="lc-hero__title" id="lc-title-{{ section.id }}">{{ s.headline | escape | replace: ' ', '<br>' }}</h1>
+      <h1 class="lc-hero__title" id="lc-title-{{ section.id }}">{{ s.headline | escape | replace: '、', '、<br>' }}</h1>
       <p class="lc-hero__color">{{ s.subcopy | escape }}</p>
       <div class="lc-photo">
         {%- if s.product_image != blank -%}
@@ -196,7 +208,7 @@
       {%- if state == 'on_sale' -%}
         <a class="lc-btn" href="#lc-buy-{{ section.id }}">購入する</a>
       {%- elsif state == 'soldout' -%}
-        <p class="lc-status">SOLD OUT</p>
+        <p class="lc-status lc-status--small">初回分は完売しました</p>
       {%- else -%}
         <p class="lc-status lc-status--small">発売予定：{% if release_label != '' %}{{ release_label }}{% else %}準備中{% endif %}</p>
       {%- endif -%}
@@ -219,7 +231,7 @@
       {%- else -%}
         <img src="{{ 'limited-charcoal-color.jpg' | asset_url }}" width="1399" height="1400" loading="lazy" alt="{{ s.color_alt | escape }}">
       {%- endif -%}
-      <figcaption>色見本はイメージです。画面の色は実際の色と異なる場合があります。</figcaption>
+      <figcaption>{{ ai_note }}</figcaption>
     </figure>
   </section>
 
@@ -235,7 +247,7 @@
             {{ b.image | image_url: width: 1110 | image_tag: loading: 'lazy', widths: '375,555,750,1110', sizes: '(min-width: 750px) 555px, 100vw', alt: b.alt }}
           {%- else -%}
             {%- assign file = 'limited-charcoal-' | append: b.default_image | append: '.jpg' -%}
-            <img src="{{ file | asset_url }}" width="555" height="370" loading="lazy" alt="{{ b.alt | escape }}">
+            <img src="{{ file | asset_url }}" width="1110" height="740" loading="lazy" alt="{{ b.alt | escape }}">
           {%- endif -%}
           <figcaption>
             <span class="lc-scene__name">{{ b.scene | escape }}</span>
@@ -247,163 +259,63 @@
     </div>
   </section>
 
-  {%- comment %} 5. 限定販売 {% endcomment -%}
+  {%- comment %} 5. 購入 {% endcomment -%}
   <section class="lc-section lc-buy" id="lc-buy-{{ section.id }}">
     <h2>{{ s.buy_heading | escape }}</h2>
 
     {%- if state == 'upcoming' -%}
-      <p class="lc-status">まもなく発売</p>
       <p>発売日時：{% if release_label != '' %}<time datetime="{{ release | replace: ' ', 'T' }}+09:00">{{ release_label }}</time>{% else %}準備中{% endif %}</p>
     {%- elsif state == 'soldout' -%}
-      <p class="lc-status">SOLD OUT</p>
+      <p class="lc-status">初回分は完売しました</p>
       <p>{{ s.thanks_text | escape | newline_to_br }}</p>
     {%- endif -%}
-    <p>数量限定 全{{ total }}台（{{ model_count }}型）</p>
+    <p>初回 {{ total }}台{% if same_limit %}（{{ model_count }}型 × 各{{ each_limit }}台）{% endif %}</p>
 
-    {%- assign on_url = 'limited-charcoal-lamp-on.jpg' | asset_url -%}
-    {%- assign off_url = 'limited-charcoal-lamp-off.jpg' | asset_url -%}
     <div class="lc-groups" data-lc-lamps>
-      {%- for g in (1..2) -%}
-        {%- if g == 1 -%}
-          {%- assign is_cover = true -%}{%- assign g_name = 'アクリルカバー有り' -%}
-          {%- assign g_total = cover_total -%}{%- assign g_rem = cover_rem -%}{%- assign g_known = cover_known -%}
-          {%- assign g_on = on_url -%}{%- assign g_off = off_url -%}
-          {%- if s.lamp_on_cover != blank %}{% assign g_on = s.lamp_on_cover | image_url: width: 132 %}{% endif -%}
-          {%- if s.lamp_off_cover != blank %}{% assign g_off = s.lamp_off_cover | image_url: width: 132 %}{% endif -%}
-        {%- else -%}
-          {%- assign is_cover = false -%}{%- assign g_name = 'アクリルカバー無し' -%}
-          {%- assign g_total = nocover_total -%}{%- assign g_rem = nocover_rem -%}{%- assign g_known = nocover_known -%}
-          {%- assign g_on = 'limited-charcoal-lamp-on-nocover.jpg' | asset_url -%}{%- assign g_off = 'limited-charcoal-lamp-off-nocover.jpg' | asset_url -%}
-          {%- if s.lamp_on_nocover != blank %}{% assign g_on = s.lamp_on_nocover | image_url: width: 132 %}{% endif -%}
-          {%- if s.lamp_off_nocover != blank %}{% assign g_off = s.lamp_off_nocover | image_url: width: 132 %}{% endif -%}
-        {%- endif -%}
-        {%- if g_total == 0 %}{% continue %}{% endif -%}
-        <div class="lc-group">
-          <h3>{{ g_name }}</h3>
-          <p class="lc-stock__text">
-            {%- if state == 'upcoming' -%}
-              全{{ g_total }}台
-            {%- elsif g_known -%}
-              残り<strong>{{ g_rem }}</strong>台／{{ g_total }}台
-            {%- else -%}
-              全{{ g_total }}台（残数は表示していません）
-            {%- endif -%}
-          </p>
-          {%- assign i = -1 -%}
-          {%- for block in section.blocks -%}
-            {%- if block.type != 'model' %}{% continue %}{% endif -%}
-            {%- assign i = i | plus: 1 -%}
-            {%- assign b = block.settings -%}
-            {%- if b.cover != is_cover %}{% continue %}{% endif -%}
-            {%- assign rem = rems[i] | plus: 0 -%}
-            {%- assign sold = solds[i] | plus: 0 -%}
-            {%- assign limit = b.limit | default: 20 -%}
-            <div class="lc-model" {{ block.shopify_attributes }}>
-              {%- if b.name != blank or state != 'upcoming' %}
-              <p class="lc-model__name">{{ b.name | escape }}
-                {%- if state != 'upcoming' -%}
-                  {%- if sold == 1 %} <span class="lc-low">SOLD OUT</span>
-                  {%- elsif rem >= 0 %}{% if b.name != blank %} 残り{{ rem }}台{% endif %}{% if rem <= s.low_threshold %} <span class="lc-low">残りわずか</span>{% endif -%}
-                  {%- else %} <span class="lc-sub">残数は表示していません</span>
-                  {%- endif -%}
-                {%- endif -%}
-              </p>
-              {%- endif -%}
-              {%- if state != 'upcoming' and rem >= 0 -%}
-                {%- render 'limited-charcoal-lamps', limit: limit, remaining: rem, on_url: g_on, off_url: g_off -%}
-              {%- endif -%}
-              <p class="lc-model__spec">仕様：{% if b.spec != blank %}{{ b.spec | escape | newline_to_br }}{% else %}準備中{% endif %}<br>
-                型番：{% if b.sku != blank %}{{ b.sku | escape }}{% else %}準備中{% endif %}<br>
-                価格：{% if b.product != blank and b.product.id != blank %}{{ b.product.price | money_with_currency }}{% if b.product.price_varies %}〜{% endif %} {{ s.price_note | escape }}{% else %}準備中{% endif %}</p>
-            </div>
-          {%- endfor -%}
-        </div>
-      {%- endfor -%}
+      {%- render 'limited-charcoal-group', section: section, cover: true, name: 'アクリルカバー有り', total: cover_total, remaining: cover_rem, known: cover_known, state: state, solds: solds, prices: prices -%}
+      {%- render 'limited-charcoal-group', section: section, cover: false, name: 'アクリルカバー無し', total: nocover_total, remaining: nocover_rem, known: nocover_known, state: state, solds: solds, prices: prices -%}
     </div>
-    <p class="lc-small">点灯・消灯の画像はイメージです。色や形は実際の商品と異なる場合があります。カバー有りの画像は、カバーの形を反映していません。</p>
+    <p class="lc-small">画像はイメージです。カバー有りの画像は、カバーの形を反映していません。</p>
 
     {%- if state == 'on_sale' -%}
       {%- if assigned_count > 0 -%}
-        <form class="lc-form" method="post" action="{{ routes.cart_add_url }}" data-lc-form>
-          <p class="lc-form__title">型と取付方式を選ぶ</p>
-          {%- assign i = -1 -%}
-          {%- for block in section.blocks -%}
-            {%- if block.type != 'model' %}{% continue %}{% endif -%}
-            {%- assign i = i | plus: 1 -%}
-            {%- assign b = block.settings -%}
-            {%- assign sold = solds[i] | plus: 0 -%}
-            {%- assign has = hases[i] | plus: 0 -%}
-            <fieldset>
-              <legend>アクリルカバー{% if b.cover %}有り{% else %}無し{% endif %} {{ b.name | escape }}{% if sold == 1 %} SOLD OUT{% endif %}</legend>
-              {%- if has == 0 -%}
-                <p class="lc-sub">準備中</p>
-              {%- else -%}
-                {%- assign id_list = b.variant_ids | remove: ' ' | prepend: ',' | append: ',' -%}
-                {%- for v in b.product.variants -%}
-                  {%- assign key = v.id | prepend: ',' | append: ',' -%}
-                  {%- unless id_list == ',,' or id_list contains key %}{% continue %}{% endunless -%}
-                  <label class="lc-option">
-                    <input type="radio" name="id" value="{{ v.id }}" data-product-id="{{ b.product.id }}" required{% if sold == 1 or v.available == false %} disabled{% endif %}>
-                    <span>{% if v.title == 'Default Title' %}この型を選ぶ{% else %}{{ v.title | escape }}{% endif %}（{{ v.price | money }}）{% if sold == 0 and v.available == false %}（売り切れ）{% endif %}</span>
-                  </label>
-                {%- endfor -%}
-              {%- endif -%}
-            </fieldset>
-          {%- endfor -%}
-          <input type="hidden" name="quantity" value="1">
-          <button class="lc-btn" type="submit">カートに入れる</button>
-          <p class="lc-form__msg" role="alert" data-lc-msg></p>
-        </form>
+        {%- render 'limited-charcoal-form', section: section, all_ids: all_ids, solds: solds, cart_url: routes.cart_add_url -%}
       {%- else -%}
         <button class="lc-btn" type="button" disabled>準備中</button>
       {%- endif -%}
     {%- endif -%}
 
-    {%- if s.show_restock and state != 'upcoming' and sold_count > 0 -%}
-      <div class="lc-restock">
-        {%- if s.restock_url != blank -%}
-          <a class="lc-btn lc-btn--ghost" href="{{ s.restock_url }}" target="_blank" rel="noopener" data-lc-restock>再販の希望を送る</a>
-        {%- else -%}
-          <p>再販希望の受付：準備中</p>
-        {%- endif -%}
-      </div>
+    {%- if state == 'soldout' -%}
+      {%- if s.restock_url != blank -%}
+        <a class="lc-btn lc-btn--ghost" href="{{ s.restock_url }}" target="_blank" rel="noopener" data-lc-restock>次回入荷のお知らせを受け取る</a>
+      {%- else -%}
+        <p>次回入荷のお知らせ登録：準備中</p>
+      {%- endif -%}
     {%- endif -%}
   </section>
 
-  {%- comment %} 6. 取付の確認 {% endcomment -%}
-  <section class="lc-section">
+  {%- comment %} 6. 取付の確認（実物の写真か図が届くまで、図は入れない） {% endcomment -%}
+  <section class="lc-section lc-text">
     <h2>取り付けの前に確認してください</h2>
-    <div class="lc-mounts">
-      <figure class="lc-mount">
-        <svg viewBox="0 0 200 120" role="img" aria-label="引掛シーリングの図。天井に付いた丸い器具に、2つの差し込み穴があります">
-          <path d="M10 14H190" /><rect x="65" y="14" width="70" height="20" rx="4" />
-          <circle cx="100" cy="76" r="32" /><path d="M84 68a18 18 0 0 0 0 16M116 68a18 18 0 0 1 0 16" />
-          <text x="10" y="50">横から</text><text x="140" y="80">下から</text>
-        </svg>
-        <figcaption><strong>引掛シーリング</strong>天井の配線器具に差し込んで取り付ける方式です。</figcaption>
-      </figure>
-      <figure class="lc-mount">
-        <svg viewBox="0 0 200 120" role="img" aria-label="ダクトレールの図。天井の細長いレールに、プラグを差し込んで回します">
-          <path d="M10 14H190" /><rect x="20" y="14" width="160" height="16" /><path d="M30 24H170" />
-          <rect x="84" y="30" width="32" height="18" rx="3" /><path d="M100 48V84" /><rect x="88" y="84" width="24" height="28" rx="3" />
-        </svg>
-        <figcaption><strong>ダクトレール</strong>レールにダクトプラグを差し込み、回して固定する方式です。</figcaption>
-      </figure>
-    </div>
+    <h3>引掛シーリング</h3>
+    <p>天井に引掛シーリングが付いていれば、工事なしで取り付けられます。プラグをまっすぐ差し込み、「カチッ」と音がするまで時計回りに回します。外すときは反時計回りに回します。</p>
+    <h3>ダクトプラグ（レール用）</h3>
+    <p>ライティングレール（ダクトレール）にプラグを差し込み、時計回りに90°回して固定します。外すときはレバーを押し下げながら、反時計回りに90°回します。複数灯を並べたり、位置を変えたりしやすい方式です。引掛シーリングに付ける簡易ダクトレールを使えば、レールのない天井でも使えます。</p>
+    <p class="lc-small">回す向きは、下から見上げた向きです。</p>
     <ul class="lc-notes">
-      <li>ご自宅の天井がどちらの器具かを確認してから、取付方式を選んでください。</li>
       <li>対応する器具の型式・レールの電圧：{% if s.mount_note != blank %}{{ s.mount_note | escape | newline_to_br }}{% else %}準備中{% endif %}</li>
+      <li>コードの長さ：{% if s.cord_length != blank %}{{ s.cord_length | escape }}{% else %}準備中{% endif %}</li>
       <li>配線器具がない天井への取り付けには、有資格者による電気工事が必要です。</li>
     </ul>
   </section>
 
   {%- comment %} 7. MotoMアンバサダー {% endcomment -%}
-  <section class="lc-section">
+  <section class="lc-section lc-text">
     <h2>MotoMアンバサダー</h2>
     <h3>あなたの灯りを見せてください</h3>
-    <p>ご購入後の写真と感想を <strong class="lc-tag">{{ s.hashtag | escape }}</strong> を付けて投稿してください。</p>
-    <p>投稿してくださった購入者の方には、次回以降の商品についてのお声かけや共同制作などへのご協力をお願いすることを考えています。</p>
+    <p>ご購入後の写真と感想を投稿してください。投稿してくださった購入者の方には、次回以降の商品についてのお声かけや共同制作などへのご協力をお願いすることを考えています。</p>
     <ul class="lc-notes">
+      <li>ハッシュタグ：{% if s.hashtag != blank %}<strong class="lc-tag">{{ s.hashtag | escape }}</strong>{% else %}準備中{% endif %}</li>
       <li>この投稿企画には特典があります。内容：{% if s.reward_text != blank %}{{ s.reward_text | escape }}{% else %}準備中{% endif %}</li>
       <li>アンバサダーの条件：{% if s.ambassador_terms != blank %}{{ s.ambassador_terms | escape }}{% else %}準備中{% endif %}</li>
       <li>期間：{% if s.campaign_period != blank %}{{ s.campaign_period | escape }}{% else %}準備中{% endif %}</li>
@@ -411,36 +323,30 @@
       <li>感想の内容は問いません。好意的な感想であることは、特典の条件ではありません。</li>
       <li>写真をMotoM公式で紹介するのは、ご本人の許諾をいただいた場合だけです。</li>
     </ul>
-    {%- if s.entry_url != blank -%}
-      <a class="lc-btn lc-btn--ghost" href="{{ s.entry_url }}" target="_blank" rel="noopener">応募フォームを開く</a>
-    {%- else -%}
-      <p>応募方法：準備中</p>
-    {%- endif -%}
-  </section>
-
-  {%- comment %} 8. 次の色の候補 {% endcomment -%}
-  <section class="lc-section">
-    <h2>次の色の候補</h2>
-    <ul class="lc-swatches">
-      <li><span style="background:#6b7045"></span>オリーブグリーン</li>
-      <li><span style="background:#b4603f"></span>テラコッタ</li>
-      <li><span style="background:#5f7684"></span>スモーキーブルー</li>
-      <li><span style="background:#c9b394"></span>サンドベージュ</li>
-    </ul>
-    <p class="lc-small">候補は仮案です。商品化を約束するものではありません。画面の色はイメージです。</p>
     <div class="lc-center">
-      {%- if s.color_request_url != blank -%}
-        <a class="lc-btn lc-btn--ghost" href="{{ s.color_request_url }}" target="_blank" rel="noopener">次に欲しい色を教える</a>
+      {%- if s.entry_url != blank -%}
+        <a class="lc-btn lc-btn--ghost" href="{{ s.entry_url }}" target="_blank" rel="noopener">応募フォームを開く</a>
       {%- else -%}
-        <p>次に欲しい色の受付：準備中</p>
+        <p>応募方法：準備中</p>
       {%- endif -%}
     </div>
+  </section>
+
+  {%- comment %} 8. 次に欲しい色の声 {% endcomment -%}
+  <section class="lc-section lc-center">
+    <h2>次に欲しい色を教えてください</h2>
+    <p>自由な言葉でお聞かせください。</p>
+    {%- if s.color_request_url != blank -%}
+      <a class="lc-btn lc-btn--ghost" href="{{ s.color_request_url }}" target="_blank" rel="noopener">欲しい色を送る</a>
+    {%- else -%}
+      <p>受付方法：準備中</p>
+    {%- endif -%}
   </section>
 </div>
 
 {% schema %}
 {
-  "name": "限定色 特設ページ",
+  "name": "新色 特設ページ",
   "max_blocks": 8,
   "settings": [
     {
@@ -472,7 +378,7 @@
         },
         {
           "value": "soldout",
-          "label": "完売"
+          "label": "初回完売"
         }
       ],
       "default": "auto"
@@ -498,12 +404,6 @@
       "default": "shopify"
     },
     {
-      "type": "number",
-      "id": "low_threshold",
-      "label": "型ごとに「残りわずか」を出す残数",
-      "default": 3
-    },
-    {
       "type": "header",
       "content": "キービジュアル"
     },
@@ -511,13 +411,13 @@
       "type": "text",
       "id": "headline",
       "label": "見出し",
-      "default": "新色シルエットグレー 40台限定発売"
+      "default": "黒よりやさしく、グレーより深い。"
     },
     {
       "type": "text",
       "id": "subcopy",
-      "label": "コピー",
-      "default": "この色が、幻になる前に。"
+      "label": "サブコピー",
+      "default": "新色シルエットグレー　販売スタート"
     },
     {
       "type": "image_picker",
@@ -527,7 +427,7 @@
     {
       "type": "checkbox",
       "id": "hero_is_ai",
-      "label": "この画像はAI生成",
+      "label": "「画像はイメージです。」を表示する",
       "default": true
     },
     {
@@ -555,7 +455,7 @@
       "type": "text",
       "id": "color_heading",
       "label": "色の良さ：見出し",
-      "default": "黒よりやさしく、グレーより深い。"
+      "default": "光で、表情が変わる色。"
     },
     {
       "type": "richtext",
@@ -594,13 +494,13 @@
       "type": "text",
       "id": "gallery_heading",
       "label": "ギャラリー見出し",
-      "default": "暮らしの中の、シルエットグレー"
+      "default": "暮らしの中のシルエットグレー"
     },
     {
       "type": "text",
       "id": "buy_heading",
-      "label": "販売欄の見出し",
-      "default": "数量限定販売"
+      "label": "購入欄の見出し",
+      "default": "シルエットグレーを選ぶ"
     },
     {
       "type": "text",
@@ -610,24 +510,23 @@
     {
       "type": "textarea",
       "id": "thanks_text",
-      "label": "完売時の御礼",
-      "default": "ご注目・ご購入いただき、ありがとうございました。"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_restock",
-      "label": "完売時に再販希望の受付を出す",
-      "default": true
+      "label": "初回完売時の御礼",
+      "default": "ご購入いただき、ありがとうございました。"
     },
     {
       "type": "url",
       "id": "restock_url",
-      "label": "再販希望の受付URL"
+      "label": "次回入荷のお知らせ登録URL"
     },
     {
       "type": "textarea",
       "id": "mount_note",
       "label": "対応する器具の型式・レールの電圧"
+    },
+    {
+      "type": "text",
+      "id": "cord_length",
+      "label": "コードの長さ"
     },
     {
       "type": "header",
@@ -660,8 +559,7 @@
     {
       "type": "text",
       "id": "hashtag",
-      "label": "ハッシュタグ",
-      "default": "#MotoMLimitedEdition"
+      "label": "ハッシュタグ"
     },
     {
       "type": "text",
@@ -686,7 +584,7 @@
     {
       "type": "url",
       "id": "color_request_url",
-      "label": "色リクエストのURL"
+      "label": "次に欲しい色の受付URL"
     }
   ],
   "blocks": [
@@ -696,16 +594,26 @@
       "limit": 4,
       "settings": [
         {
-          "type": "text",
-          "id": "name",
-          "label": "型の名称",
-          "default": ""
-        },
-        {
           "type": "checkbox",
           "id": "cover",
           "label": "アクリルカバー有り",
           "default": true
+        },
+        {
+          "type": "select",
+          "id": "mount",
+          "label": "取付方式",
+          "options": [
+            {
+              "value": "ceiling",
+              "label": "引掛シーリング"
+            },
+            {
+              "value": "duct",
+              "label": "ダクトプラグ（レール用）"
+            }
+          ],
+          "default": "ceiling"
         },
         {
           "type": "product",
@@ -715,14 +623,14 @@
         {
           "type": "text",
           "id": "variant_ids",
-          "label": "この型のバリエーションID（カンマ区切り）",
-          "info": "空欄なら商品の全バリエーションをこの型として扱います。"
+          "label": "バリエーションID",
+          "info": "空欄なら、名前に「引掛」「ダクト」を含むバリエーションを取付方式に合わせて使います。"
         },
         {
           "type": "number",
           "id": "limit",
-          "label": "この型の販売数",
-          "default": 20
+          "label": "この型の初回の台数",
+          "default": 10
         },
         {
           "type": "number",
@@ -732,7 +640,7 @@
         {
           "type": "checkbox",
           "id": "force_soldout",
-          "label": "この型を完売にする",
+          "label": "この型を売り切れにする",
           "default": false
         },
         {
@@ -783,7 +691,7 @@
         {
           "type": "checkbox",
           "id": "is_ai",
-          "label": "この画像はAI生成",
+          "label": "「画像はイメージです。」を表示する",
           "default": true
         },
         {

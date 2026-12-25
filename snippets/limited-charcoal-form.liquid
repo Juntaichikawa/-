@@ -1,0 +1,35 @@
+{% comment %} 型と取付方式の選択。カートと決済は既存のShopifyのものを使う。 {% endcomment %}
+<form class="lc-form" method="post" action="{{ cart_url }}" data-lc-form>
+  <p class="lc-form__title">型と取付方式を選ぶ</p>
+  {%- for g in (1..2) -%}
+    {%- if g == 1 %}{% assign cover = true %}{% else %}{% assign cover = false %}{% endif -%}
+    <fieldset>
+      <legend>アクリルカバー{% if cover %}有り{% else %}無し{% endif %}</legend>
+      {%- assign i = -1 -%}
+      {%- for block in section.blocks -%}
+        {%- if block.type != 'model' %}{% continue %}{% endif -%}
+        {%- assign i = i | plus: 1 -%}
+        {%- assign b = block.settings -%}
+        {%- if b.cover != cover %}{% continue %}{% endif -%}
+        {%- assign sold = solds[i] | plus: 0 -%}
+        {%- assign ids = all_ids[i] -%}
+        {%- capture mount %}{% if b.mount == 'duct' %}ダクトプラグ（レール用）{% else %}引掛シーリング{% endif %}{% endcapture -%}
+        {%- if ids == ',' -%}
+          <p class="lc-sub">{{ mount }}：準備中</p>
+          {%- continue -%}
+        {%- endif -%}
+        {%- for v in b.product.variants -%}
+          {%- assign key = v.id | prepend: ',' | append: ',' -%}
+          {%- unless ids contains key %}{% continue %}{% endunless -%}
+          <label class="lc-option">
+            <input type="radio" name="id" value="{{ v.id }}" data-product-id="{{ b.product.id }}" required{% if sold == 1 or v.available == false %} disabled{% endif %}>
+            <span>{{ mount }}（{{ v.price | money }}）{% if sold == 1 or v.available == false %}（売り切れ）{% endif %}</span>
+          </label>
+        {%- endfor -%}
+      {%- endfor -%}
+    </fieldset>
+  {%- endfor -%}
+  <input type="hidden" name="quantity" value="1">
+  <button class="lc-btn" type="submit">カートに入れる</button>
+  <p class="lc-form__msg" role="alert" data-lc-msg></p>
+</form>
