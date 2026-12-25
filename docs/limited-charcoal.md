@@ -9,6 +9,7 @@
 - `assets/limited-charcoal.css`、`limited-charcoal.js`
 - `assets/limited-charcoal-{dining,kitchen,bedroom,cafebar,color}.jpg`
 - `assets/limited-charcoal-{lamp-on,lamp-off,lamp-on-nocover,lamp-off-nocover}.jpg`
+- `assets/limited-charcoal-mount-{hikkake,duct}.jpg`
 
 テーマに入れない：`docs/limited-charcoal-pixel.js`（カスタムピクセル用）。
 
@@ -89,8 +90,8 @@ Instagram広告の3案は、末尾に `&utm_content=a_newcolor`（新色の告�
 | 定番化の判断基準と時期、次回入荷の時期 | 記載なし |
 | 商品写真 | 写真準備中 |
 | 施工イメージ | 支給の4枚を仮画像として使用 |
-| 取付部の写真・実物に合う図 | 図なし（文のみ） |
-| 対応器具の型式・レールの電圧・コードの長さ | 準備中 |
+| 取付部の写真・図 | 支給の図2枚を使用（文字は時計回り表記に修正） |
+| レールの電圧・コードの長さ | 準備中 |
 | ハッシュタグ・期間・応募方法 | 準備中 |
 | アンバサダーの条件・特典 | 準備中 |
 | 次回入荷のお知らせ（初回完売時に表示）・次に欲しい色の受付 | 準備中 |

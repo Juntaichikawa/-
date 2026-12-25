@@ -27,6 +27,9 @@
 .lc-text{max-width:640px}
 .lc-text .lc-figure{margin-top:24px}
 .lc-center{text-align:center}
+.lc h4{color:var(--lc-ac);font-size:15px;margin:16px 0 8px}
+.lc .lc-mount{margin:0 auto 16px}
+.lc .lc-mount img{background:#fff}
 .lc-soldmark{display:inline-block;margin-left:8px;padding:0 8px;border:1px solid var(--lc-sub);color:var(--lc-sub);font-size:13px}
 .lc .lc-sub{color:var(--lc-sub);font-size:13px}
 .lc-status--small{font-size:18px}

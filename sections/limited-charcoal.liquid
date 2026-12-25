@@ -294,16 +294,36 @@
     {%- endif -%}
   </section>
 
-  {%- comment %} 6. 取付の確認（実物の写真か図が届くまで、図は入れない） {% endcomment -%}
+  {%- comment %} 6. 取付の確認 {% endcomment -%}
   <section class="lc-section lc-text">
     <h2>取り付けの前に確認してください</h2>
     <h3>引掛シーリング</h3>
-    <p>天井に引掛シーリングが付いていれば、工事なしで取り付けられます。プラグをまっすぐ差し込み、「カチッ」と音がするまで時計回りに回します。外すときは反時計回りに回します。</p>
+    <p>天井に引掛シーリングが付いていれば、工事なしで取り付けられます。傾斜天井・壁面には取り付けできません。</p>
+    <h4>対応する配線器具</h4>
+    <p>丸形フル引掛シーリング・丸型引掛シーリング・角型引掛シーリング</p>
+    <p>フル引掛シーリング（耳付き）と引掛埋込ローゼットは、取り付けできますが、器具内に収納できません。</p>
+    <h4>取り付け方</h4>
+    {%- assign alt_h = '引掛シーリングへの取り付け方法。1、フランジカバーを反時計回りに回し、赤いロックボタンが見えるまで下げます。2、2本の引掛刃を差し込み、カチッと音がするまで時計回りに回します。3、フランジカバーを天井面にあたるまで時計回りに回し、取り付け完了です。' -%}
+    <figure class="lc-figure lc-mount">
+      {%- if s.mount_hikkake_image != blank -%}
+        {{ s.mount_hikkake_image | image_url: width: 1536 | image_tag: loading: 'lazy', widths: '375,750,1110,1536', sizes: '(min-width: 750px) 555px, 100vw', alt: alt_h }}
+      {%- else -%}
+        <img src="{{ 'limited-charcoal-mount-hikkake.jpg' | asset_url }}" width="1536" height="1024" loading="lazy" alt="{{ alt_h }}">
+      {%- endif -%}
+    </figure>
     <h3>ダクトプラグ（レール用）</h3>
-    <p>ライティングレール（ダクトレール）にプラグを差し込み、時計回りに90°回して固定します。外すときはレバーを押し下げながら、反時計回りに90°回します。複数灯を並べたり、位置を変えたりしやすい方式です。引掛シーリングに付ける簡易ダクトレールを使えば、レールのない天井でも使えます。</p>
-    <p class="lc-small">回す向きは、下から見上げた向きです。</p>
+    <p>ライティングレール（ダクトレール）に差し込んで取り付けます。複数灯を並べたり、位置を変えたりしやすい方式です。引掛シーリングに付ける簡易ダクトレールを使えば、レールのない天井でも使えます。</p>
+    {%- assign alt_d = 'ダクトレールへの取り付け方法。1、化粧ナットをゆるめ、カバーを下げます。2、レールの突起とプラグ側のストッパーを対角に配置し、プラグを差し込み、時計回りに90°回します。ストッパーがダクトレールに確実にはまっていることを確認してください。3、カバーを押し上げ、化粧ナットで固定したら取り付け完了です。' -%}
+    <figure class="lc-figure lc-mount">
+      {%- if s.mount_duct_image != blank -%}
+        {{ s.mount_duct_image | image_url: width: 1536 | image_tag: loading: 'lazy', widths: '375,750,1110,1536', sizes: '(min-width: 750px) 555px, 100vw', alt: alt_d }}
+      {%- else -%}
+        <img src="{{ 'limited-charcoal-mount-duct.jpg' | asset_url }}" width="1536" height="1024" loading="lazy" alt="{{ alt_d }}">
+      {%- endif -%}
+    </figure>
+    <p class="lc-small">図の色は、実際の商品と異なります。回す向きは、下から見上げた向きです。</p>
     <ul class="lc-notes">
-      <li>対応する器具の型式・レールの電圧：{% if s.mount_note != blank %}{{ s.mount_note | escape | newline_to_br }}{% else %}準備中{% endif %}</li>
+      <li>レールの電圧：{% if s.mount_note != blank %}{{ s.mount_note | escape | newline_to_br }}{% else %}準備中{% endif %}</li>
       <li>コードの長さ：{% if s.cord_length != blank %}{{ s.cord_length | escape }}{% else %}準備中{% endif %}</li>
       <li>配線器具がない天井への取り付けには、有資格者による電気工事が必要です。</li>
     </ul>
@@ -519,14 +539,24 @@
       "label": "次回入荷のお知らせ登録URL"
     },
     {
-      "type": "textarea",
+      "type": "text",
       "id": "mount_note",
-      "label": "対応する器具の型式・レールの電圧"
+      "label": "レールの電圧"
     },
     {
       "type": "text",
       "id": "cord_length",
       "label": "コードの長さ"
+    },
+    {
+      "type": "image_picker",
+      "id": "mount_hikkake_image",
+      "label": "取付図：引掛シーリング（空欄は支給の図）"
+    },
+    {
+      "type": "image_picker",
+      "id": "mount_duct_image",
+      "label": "取付図：ダクトレール（空欄は支給の図）"
     },
     {
       "type": "header",
